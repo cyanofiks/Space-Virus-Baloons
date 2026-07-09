@@ -67,6 +67,9 @@ class BubbleHealer2 {
 
   bindEvents() {
     window.addEventListener('resize', () => this.resize());
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => this.resize());
+    }
 
     window.addEventListener('pointerdown', (event) => {
       if (!this.started || this.paused) return;
@@ -91,8 +94,9 @@ class BubbleHealer2 {
   }
 
   resize() {
-    this.width = window.innerWidth;
-    this.height = window.innerHeight;
+    const vp = window.visualViewport;
+    this.width = vp ? vp.width : window.innerWidth;
+    this.height = vp ? vp.height : window.innerHeight;
     this.canvas.width = this.width * this.dpr;
     this.canvas.height = this.height * this.dpr;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -403,7 +407,9 @@ class BubbleHealer2 {
     const barWidth = Math.min(this.width * 0.28, 180);
     const barHeight = 10;
     const x = 12;
-    const y = this.height - 28;
+    const bottomInset = (window.visualViewport ? Math.max(0, window.innerHeight - window.visualViewport.height) : 0);
+    const bottomPad = Math.max(18, bottomInset + 18);
+    const y = this.height - bottomPad;
 
     this.ctx.fillStyle = 'rgba(255,255,255,0.16)';
     this.ctx.fillRect(x, y, barWidth, barHeight);
@@ -415,7 +421,7 @@ class BubbleHealer2 {
 
     const infWidth = barWidth;
     const infX = this.width - infWidth - 12;
-    const infY = this.height - 28;
+    const infY = this.height - bottomPad;
 
     this.ctx.fillStyle = 'rgba(255,255,255,0.16)';
     this.ctx.fillRect(infX, infY, infWidth, barHeight);
